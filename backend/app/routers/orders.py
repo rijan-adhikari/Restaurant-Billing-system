@@ -11,7 +11,7 @@ from app.database import get_db
 from app import models, schemas
 from app.deps import get_current_user, require_roles
 from app.websocket import manager
-from app.billing_math import calculate_bill
+from app.billing_math import calculate_bill, group_bill_items
 
 router = APIRouter(prefix="/api", tags=["orders-kot"])
 CABIN_SURCHARGE_RATE = Decimal("0.05")
@@ -144,15 +144,13 @@ def list_open_orders(db: Session = Depends(get_db),
             "service_charge_percent": str(service_percent),
             "grand_total": str(totals["grand_total"]),
             "cabin_fee": str(CABIN_FEE) if order.table and "cabin" in order.table.name.lower() else "0.00",
-            "items": [{
-                "id": item.id,
-                "menu_item_id": item.menu_item_id,
+            "items": group_bill_items([{
+                "menu_item_id": str(item.menu_item_id),
                 "name": item.menu_item.name,
                 "quantity": item.quantity,
                 "unit_price": str(item.unit_price),
-                "notes": item.notes or "",
                 "total": str(Decimal(item.unit_price) * item.quantity),
-            } for item in order.items if not item.is_cancelled],
+            } for item in order.items if not item.is_cancelled]),
         })
     return result
 
