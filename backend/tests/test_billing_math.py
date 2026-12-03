@@ -5,16 +5,16 @@ from app.billing_math import calculate_bill, money, group_bill_items, group_bill
 
 
 class BillingMathTests(unittest.TestCase):
-    def test_discount_is_applied_before_tax_and_service_charge(self):
+    def test_discount_is_applied_to_gross_total_after_tax_and_service_charge(self):
         totals = calculate_bill(
             Decimal("1000.00"), Decimal("10"),
             True, Decimal("13"), True, Decimal("10"),
         )
         self.assertEqual(totals["subtotal"], Decimal("1000.00"))
-        self.assertEqual(totals["discount_amount"], Decimal("100.00"))
-        self.assertEqual(totals["taxable_subtotal"], Decimal("900.00"))
-        self.assertEqual(totals["tax_amount"], Decimal("117.00"))
-        self.assertEqual(totals["service_charge_amount"], Decimal("90.00"))
+        self.assertEqual(totals["discount_amount"], Decimal("123.00"))
+        self.assertEqual(totals["taxable_subtotal"], Decimal("1000.00"))
+        self.assertEqual(totals["tax_amount"], Decimal("130.00"))
+        self.assertEqual(totals["service_charge_amount"], Decimal("100.00"))
         self.assertEqual(totals["grand_total"], Decimal("1107.00"))
 
     def test_four_repeated_orders_of_two_shikhar_ice_display_as_eight(self):
