@@ -31,3 +31,19 @@ def calculate_bill(subtotal: Decimal, discount_percent: Decimal, tax_enabled: bo
     total = money(gross_total - discount)
     return {'subtotal': subtotal, 'discount_amount': discount, 'taxable_subtotal': subtotal,
             'tax_amount': tax, 'service_charge_amount': service, 'grand_total': total}
+
+def group_bill_items(items: list[dict]) -> list[dict]:
+    """Combine repeated menu items for checkout and receipt display without changing order rows."""
+    grouped: dict[tuple[str, Decimal], dict] = {}
+    for item in items:
+        name = str(item["name"])
+        unit_price = Decimal(str(item["unit_price"]))
+        quantity = int(item["quantity"])
+        identity = str(item.get("menu_item_id") or name.strip().casefold())
+        key = (identity, unit_price)
+        if key not in grouped:
+            grouped[key] = {"name": name, "quantity": 0,
+                            "unit_price": str(unit_price), "total": Decimal("0")}
+        grouped[key]["quantity"] += quantity
+        grouped[key]["total"] += Decimal(str(item.get("total", unit_price * quantity)))
+    return [{**item, "total": str(item["total"])} for item in grouped.values()]
