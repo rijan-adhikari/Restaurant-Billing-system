@@ -1,7 +1,7 @@
 import unittest
 from decimal import Decimal
 
-from app.billing_math import calculate_bill, money
+from app.billing_math import calculate_bill, money, group_bill_items, group_bill_items
 
 
 class BillingMathTests(unittest.TestCase):
@@ -16,6 +16,17 @@ class BillingMathTests(unittest.TestCase):
         self.assertEqual(totals["tax_amount"], Decimal("117.00"))
         self.assertEqual(totals["service_charge_amount"], Decimal("90.00"))
         self.assertEqual(totals["grand_total"], Decimal("1107.00"))
+
+    def test_four_repeated_orders_of_two_shikhar_ice_display_as_eight(self):
+        items = group_bill_items([
+            {"menu_item_id": "shikhar-ice", "name": "Shikhar Ice", "quantity": 2, "unit_price": "300.00", "total": "600.00"},
+            {"menu_item_id": "shikhar-ice", "name": "Shikhar Ice", "quantity": 2, "unit_price": "300.00", "total": "600.00"},
+            {"menu_item_id": "shikhar-ice", "name": "Shikhar Ice", "quantity": 2, "unit_price": "300.00", "total": "600.00"},
+            {"menu_item_id": "shikhar-ice", "name": "Shikhar Ice", "quantity": 2, "unit_price": "300.00", "total": "600.00"},
+        ])
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["quantity"], 8)
+        self.assertEqual(items[0]["total"], "2400.00")
 
     def test_full_discount_produces_zero_total(self):
         totals = calculate_bill(
